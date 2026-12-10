@@ -25,12 +25,24 @@ to [Semantic Versioning](https://semver.org/).
     the sample and run metadata, and the integrated peak table. A Clarity
     export reads identically to its `.prm`. `rainbow.aia.read_netcdf` reads
     any netCDF-3 file.
-  - **Chromeleon backups (`.cmbx`).** `rb.read_metadata("backup.cmbx")`
-    returns the sequences, their injections, each instrument method as the
-    script of timed steps Chromeleon's editor shows, and each injection's
-    audit trail. A backup's chromatogram channels are not read yet.
-  Tested on a Vanquish UPLC run with CAD and ISQ EC detectors, anonymised in
-  place (`tests/inputs/chromeleon`).
+  - **Chromeleon backups (`.cmbx`).** `rb.read("run.cmbx")` reads a backup
+    of one injection as a run, and `rb.read_sequence("seq.cmbx")` a backup
+    of several, without exporting anything: each channel is a DataFile
+    (`CAD_1`, with the detector read from its name as for AIA), the mass
+    spectra are read as from a Thermo `.raw`, and the pump pressures,
+    temperatures and the CAD's background current come with
+    `telemetry=True`. The run's metadata carries the sample, injection time
+    and volume, vial, instrument and processing methods, sequence,
+    instrument and audit trail. Every channel holds the points and spans
+    the range its record states, and the CAD channel is Chromeleon's AIA
+    export of it value for value, at float64 rather than float32.
+    `rb.read_metadata("backup.cmbx")` returns the sequences, their
+    injections and channels, each instrument method as the script of timed
+    steps Chromeleon's editor shows, and each injection's audit trail. A
+    backup stores no integrated peaks.
+  Tested on two Vanquish UPLC runs with CAD and ISQ EC detectors: one's
+  `.raw` and `.cdf` exports and the other's backup channels and `.cdf`,
+  anonymised (`tests/inputs/chromeleon`).
 - **DataApex Clarity chromatograms (.prm).** `rb.read("run.prm")` reads a
   Clarity run from its own file, so the AIA (.cdf) export is not needed, and
   the DAD spectra, which the export leaves out, come with it. Each detector's
