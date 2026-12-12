@@ -944,7 +944,7 @@ def test_acq_macaml_is_parsed_once_per_read(monkeypatch):
     assert len(calls) == 1
 
 
-def test_a_d_holding_an_amx_too_keeps_its_own_method(tmp_path):
+def test_a_d_holding_an_amx_too_reads_only_its_own_method(tmp_path):
     # OpenLab writes its .amx into a .sirslt, whose .D-shaped view never holds
     # an acq.macaml; ChemStation writes acq.macaml into a .D and no .amx. A .D
     # holds both only if a method was copied into it, and then the .D's own
@@ -968,3 +968,6 @@ def test_a_d_holding_an_amx_too_keeps_its_own_method(tmp_path):
     assert [module["name"] for module in both["module_settings"]] == [
         "Quat. Pump", "Valve", "DAD", "Column Comp.", "HiP Sampler"]
     assert stray["module_settings"][0]["driver"] == "LCSQ"
+    # Nor does the .amx fill in what the acq.macaml leaves out: it is not
+    # read at all, so the run states nothing more than it did alone.
+    assert both == alone

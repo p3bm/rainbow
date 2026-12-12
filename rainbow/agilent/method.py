@@ -476,11 +476,12 @@ def state_run(path, datafiles, metadata):
     signal (:func:`tag_ms_signals`). A sidecar the run
     does not hold states nothing.
 
-    Where both state a key, the acq.macaml's stands: it is the run's own
-    record of the method it ran, while an .amx in a .D (OpenLab writes its
-    .amx into a .sirslt, whose .D-shaped view holds no acq.macaml, so one
-    is only there if copied in) may be another method, or this one edited
-    since.
+    A run with an acq.macaml is read from it alone: an .amx beside it is
+    not read at all. The acq.macaml is the run's own record of the method it
+    ran, while an .amx in a .D (OpenLab writes its .amx into a .sirslt, whose
+    .D-shaped view holds no acq.macaml, so one is only there if copied in)
+    may be another method, or this one edited since, so no key of it is
+    stated, even one the acq.macaml leaves out.
 
     Args:
         path (str): The run's folder, laid out as a .D: a .D itself, or the
@@ -496,8 +497,11 @@ def state_run(path, datafiles, metadata):
     acq = read_acq_method(path)          # acq.macaml, parsed once
     for key, value in parse_injection_metadata(path, acq).items():
         metadata.setdefault(key, value)
-    # An OpenLab acquisition method (.amx) in the folder, in the same keys.
-    found = amx.read_run(path)
+    # An OpenLab acquisition method (.amx) in the folder, in the same keys;
+    # not read where the run has its own acq.macaml (present, even if it
+    # could not be read), since an .amx there was copied in.
+    has_acq = os.path.isfile(os.path.join(path, "acq.macaml"))
+    found = {} if has_acq else amx.read_run(path)
     for key, value in found.items():
         metadata.setdefault(key, value)
     # Tag each MS channel SIM or Scan from its scans, else the acquisition

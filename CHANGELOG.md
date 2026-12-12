@@ -14,6 +14,12 @@ to [Semantic Versioning](https://semver.org/).
   solvent type (`SolventType_SolventName`) is read too. Checked on red.D and
   on a ChemStation 1260 LC/MS run with a G1312B binary pump.
 
+### Changed
+- **A .D with its own acq.macaml no longer reads an .amx beside it.** OpenLab
+  writes an `.amx` only into a `.sirslt`, so one in a .D was copied in and may
+  be another method; none of its keys is stated, even one the acq.macaml
+  leaves out. A `.sirslt` (no acq.macaml) reads its `.amx` as before.
+
 ### Fixed
 - **A binary pump's selected bottle.** A binary pump has two bottles per
   channel. A solvent row of an `.amx` (or now a .D) stated bottle 1's
